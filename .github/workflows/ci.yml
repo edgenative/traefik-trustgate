@@ -1,0 +1,47 @@
+# Copyright 2026 Lee Hetherington <lee@edgenative.net>
+# SPDX-License-Identifier: Apache-2.0
+#
+# Runs on GitHub Actions and on Forgejo Actions (which reads .github/workflows
+# when there is no .forgejo/workflows). Nothing is downloaded at job time
+# beyond the pinned actions: the plugin has no dependencies, and the test-only
+# module in yaegitest/ vendors Yaegi.
+name: CI
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  plugin:
+    name: Plugin (go vet, tests)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd  # v6.0.2
+      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e  # v7.0.0
+        with:
+          go-version: "1.26"
+          cache: false
+      - name: gofmt
+        run: test -z "$(gofmt -l . | tee /dev/stderr)"
+      - run: go vet ./...
+      - run: go test -count=1 ./...
+
+  yaegi:
+    name: Under Yaegi
+    runs-on: ubuntu-latest
+    env:
+      GOFLAGS: -mod=vendor
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd  # v6.0.2
+      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e  # v7.0.0
+        with:
+          go-version: "1.26"
+          cache: false
+      - run: go vet ./...
+        working-directory: yaegitest
+      - run: go test -count=1 -v ./...
+        working-directory: yaegitest

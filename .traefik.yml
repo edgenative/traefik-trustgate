@@ -1,0 +1,8 @@
+displayName: Trust gate (trusted CIDRs or a verified client cert)
+type: middleware
+import: github.com/edgenative/traefik-trustgate
+summary: Let trusted source ranges through, require a verified TLS client certificate from everyone else, and optionally refuse API tokens from untrusted sources.
+testData:
+  trustedCIDRs: ["192.0.2.0/24", "2001:db8::/32"]
+  requireClientCert: true
+  refuseTokensFromUntrusted: true
